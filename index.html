@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Deposit Tracker</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182235;--muted:#778196;--line:#e7ebf2;--navy:#101827;--blue:#4169e1;--green:#16845b;--red:#c64b56;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(22px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:12px;background:#3658c8;display:grid;place-items:center;font-weight:800;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p{margin:1px 0 0;color:#aeb8cc;font-size:12px}
+main{max-width:1200px;margin:28px auto;padding:0 22px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar h2{font-size:22px;margin:0}.toolbar p{margin:3px 0;color:var(--muted);font-size:13px}
+button,.button{border:0;border-radius:9px;padding:10px 14px;font:600 13px inherit;cursor:pointer;background:var(--blue);color:white}.secondary{background:white;color:var(--ink);border:1px solid var(--line)}.danger{background:#fff0f0;color:var(--red);border:1px solid #f3d5d8}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18223508}.card{padding:17px}.card .label{color:var(--muted);font-size:12px;font-weight:600}.card .value{font-size:26px;font-weight:750;margin-top:5px;letter-spacing:-.7px}.card .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.panel{padding:18px;margin-top:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.panel h3{margin:0;font-size:16px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input,.filters select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:white;color:var(--ink);font:inherit;font-size:13px;min-width:0}
+.filters input{width:190px}.filters select{min-width:145px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#f8f9fc;padding:11px 12px}td{padding:12px;border-top:1px solid var(--line);font-size:13px}tbody tr:hover{background:#fafbfe}.table-wrap{overflow-x:auto}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.Successful{background:#e5f5ee;color:var(--green)}.Failed{background:#fff0f0;color:var(--red)}.Pending{background:#fff6e5;color:var(--amber)}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rank-row{display:grid;grid-template-columns: minmax(100px,1fr) 2fr 48px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13px}.bar{height:8px;background:#edf0f6;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:99px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 28px));box-shadow:0 20px 80px #0003}dialog::backdrop{background:#0d1729a6}.modal{padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0}.close{background:#f1f3f7;color:#4b5565;padding:6px 10px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:650;color:#596579}.field input,.field select{width:100%}.field.full{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.footnote{font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}@media(max-width:480px){main{padding:0 14px;margin:18px auto}.cards{gap:9px}.card{padding:13px}.card .value{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:16px}.toolbar{align-items:flex-start}}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">D</div><div><h1>Deposit Tracker</h1><p>Sales performance workspace</p></div></div><div class="actions"><button class="secondary" id="exportBtn">Export CSV</button><button id="addBtn">＋ Add deposit</button></div></header>
+<main>
+<section class="toolbar"><div><h2>Overview</h2><p>Track deposits, revenue and team performance.</p></div><div class="filters"><select id="monthFilter"><option value="all">All months</option></select><select id="statusFilter"><option value="all">All statuses</option><option>Successful</option><option>Pending</option><option>Failed</option></select></div></section>
+<section class="cards">
+<div class="card"><div class="label">Total deposit revenue</div><div class="value" id="revenue">$0</div><div class="hint">Successful deposits only</div></div>
+<div class="card"><div class="label">Successful deposits</div><div class="value" id="successCount">0</div><div class="hint">Confirmed payments</div></div>
+<div class="card"><div class="label">Total leads tracked</div><div class="value" id="leadCount">0</div><div class="hint">All recorded outcomes</div></div>
+<div class="card"><div class="label">Overall success rate</div><div class="value" id="successRate">0%</div><div class="hint">Successful ÷ all records</div></div>
+</section>
+<section class="panel"><div class="panel-head"><h3>Deposit records</h3><input id="search" placeholder="Search name, agent or closer…" style="border:1px solid var(--line);border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;width:min(280px,100%)"></div>
+<div class="table-wrap"><table><thead><tr><th>Full name</th><th>Agent</th><th>Closer</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody id="records"></tbody></table><div class="empty" id="empty">No deposits yet. Add your first record to get started.</div></div></section>
+<section class="split">
+<div class="panel"><div class="panel-head"><h3>Agent performance</h3><span class="footnote">Ranked by success rate</span></div><div id="agents"><div class="empty">Add deposit records to see agent results.</div></div></div>
+<div class="panel"><div class="panel-head"><h3>Closer performance</h3><span class="footnote">Ranked by success rate</span></div><div id="closers"><div class="empty">Add deposit records to see closer results.</div></div></div>
+</section>
+<p class="footnote">Data is saved in this browser on this device. This starter version does not sync between users or devices. Do not use it for sensitive customer data until authentication and a secure database are added.</p>
+</main>
+<dialog id="depositDialog"><form class="modal" id="depositForm"><div class="modal-head"><h3 id="formTitle">Add deposit</h3><button type="button" class="close" id="closeBtn">✕</button></div><input type="hidden" id="recordId"><div class="form-grid">
+<div class="field full"><label for="fullName">Full name *</label><input id="fullName" required maxlength="120" placeholder="Customer full name"></div>
+<div class="field"><label for="agent">Agent name *</label><input id="agent" required maxlength="80" placeholder="Agent"></div>
+<div class="field"><label for="closer">Closer name</label><input id="closer" maxlength="80" placeholder="Closer"></div>
+<div class="field"><label for="amount">Amount *</label><input id="amount" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+<div class="field"><label for="date">Date *</label><input id="date" type="date" required></div>
+<div class="field"><label for="status">Status *</label><select id="status"><option>Successful</option><option>Pending</option><option>Failed</option></select></div>
+<div class="field"><label for="source">Lead source</label><input id="source" placeholder="e.g. Website, referral"></div>
+<div class="field full"><label for="notes">Notes</label><textarea id="notes" rows="2" placeholder="Optional notes"></textarea></div></div><div class="modal-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save record</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id), KEY='deposit-tracker-v1';
+let data=[];try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{data=[]}
+const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n||0);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monthKey=d=>d?d.slice(0,7):'';
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function filtered(){const m=$('monthFilter').value,s=$('statusFilter').value,q=$('search').value.trim().toLowerCase();return data.filter(x=>(m==='all'||monthKey(x.date)===m)&&(s==='all'||x.status===s)&&(!q||[x.fullName,x.agent,x.closer].some(v=>(v||'').toLowerCase().includes(q))))}
+function renderMonths(){const sel=$('monthFilter'),old=sel.value,months=[...new Set(data.map(x=>monthKey(x.date)).filter(Boolean))].sort().reverse();sel.innerHTML='<option value="all">All months</option>'+months.map(m=>`<option value="${m}">${new Date(m+'-02').toLocaleDateString(undefined,{month:'long',year:'numeric'})}</option>`).join('');sel.value=months.includes(old)?old:'all'}
+function performance(field){const map={};filtered().forEach(x=>{const name=(x[field]||'Unassigned').trim();if(!map[name])map[name]={total:0,won:0};map[name].total++;if(x.status==='Successful')map[name].won++});return Object.entries(map).map(([name,v])=>({name,...v,rate:v.total?v.won/v.total:0})).sort((a,b)=>b.rate-a.rate||b.won-a.won)}
+function renderRanks(id,field){const rows=performance(field);$(id).innerHTML=rows.length?rows.map(x=>`<div class="rank-row"><strong>${safe(x.name)}</strong><div><div class="bar"><span style="width:${x.rate*100}%"></span></div><small style="color:var(--muted)">${x.won} successful / ${x.total} records</small></div><strong>${(x.rate*100).toFixed(1)}%</strong></div>`).join(''):'<div class="empty">No performance data for this filter.</div>'}
+function render(){renderMonths();const rows=filtered(),won=rows.filter(x=>x.status==='Successful');$('revenue').textContent=money(won.reduce((s,x)=>s+Number(x.amount||0),0));$('successCount').textContent=won.length;$('leadCount').textContent=rows.length;$('successRate').textContent=(rows.length?won.length/rows.length*100:0).toFixed(1)+'%';$('records').innerHTML=rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td><strong>${safe(x.fullName)}</strong></td><td>${safe(x.agent)}</td><td>${safe(x.closer||'—')}</td><td>${money(Number(x.amount))}</td><td>${safe(x.date)}</td><td><span class="pill ${safe(x.status)}">${safe(x.status)}</span></td><td><button class="secondary" data-edit="${x.id}">Edit</button> <button class="danger" data-delete="${x.id}">Delete</button></td></tr>`).join('');$('empty').style.display=rows.length?'none':'block';renderRanks('agents','agent');renderRanks('closers','closer')}
+function openForm(x){$('depositForm').reset();$('recordId').value=x?.id||'';$('formTitle').textContent=x?'Edit deposit':'Add deposit';$('fullName').value=x?.fullName||'';$('agent').value=x?.agent||'';$('closer').value=x?.closer||'';$('amount').value=x?.amount??'';$('date').value=x?.date||new Date().toISOString().slice(0,10);$('status').value=x?.status||'Successful';$('source').value=x?.source||'';$('notes').value=x?.notes||'';$('depositDialog').showModal()}
+$('addBtn').onclick=()=>openForm();$('closeBtn').onclick=$('cancelBtn').onclick=()=>$('depositDialog').close();
+$('depositForm').onsubmit=e=>{e.preventDefault();const id=$('recordId').value;const x={id:id||crypto.randomUUID(),fullName:$('fullName').value.trim(),agent:$('agent').value.trim(),closer:$('closer').value.trim(),amount:Number($('amount').value),date:$('date').value,status:$('status').value,source:$('source').value.trim(),notes:$('notes').value.trim()};if(id)data=data.map(v=>v.id===id?x:v);else data.push(x);save();$('depositDialog').close()};
+$('records').onclick=e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const x=data.find(v=>v.id===edit);if(x)openForm(x)}if(del&&confirm('Delete this deposit record?')){data=data.filter(v=>v.id!==del);save()}};
+['monthFilter','statusFilter','search'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('exportBtn').onclick=()=>{const rows=filtered(),cols=['fullName','agent','closer','amount','date','status','source','notes'];const csv=[cols.join(','),...rows.map(x=>cols.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='deposit-records.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
